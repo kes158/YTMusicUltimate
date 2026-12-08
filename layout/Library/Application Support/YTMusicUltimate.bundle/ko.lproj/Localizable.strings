@@ -9,7 +9,7 @@
 "BACKGROUND_PLAYBACK" = "백그라운드 재생";
 "BACKGROUND_PLAYBACK_DESC" = "백그라운드 재생을 활성화합니다";
 "PREMIUM_LOGO" = "프리미엄 로고 변경";
-"PREMIUM_LOGO_DESC" = "홈 탭 피드 상단의 Music 아이콘을 유지하고 텍스트를 Premium으로 변경합니다. 적용하려면 앱을 다시 시작하세요.";
+"PREMIUM_LOGO_DESC" = "홈 탭 피드 상단의 로고를 Premium으로 변경합니다. 적용하려면 앱을 다시 시작하세요.";
 "FORCE_PREMIUM" = "프리미엄 강제 활성화";
 "FORCE_PREMIUM_DESC" = "프리미엄 기능을 강제로 활성화합니다.\n이 옵션을 켜면 샘플 탭도 비활성화됩니다";
 
