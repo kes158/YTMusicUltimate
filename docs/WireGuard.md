@@ -33,10 +33,10 @@ wireguard-go  ──UDP──▶  WireGuard 서버 (.conf의 Endpoint)
 
 ### GitHub Actions (IPA)
 
-1. Actions → **Build and Release YTMusicUltimate and MaxMusic** → Run workflow
+1. Actions → **Build and Release YTMusicUltimate** → Run workflow
 2. 복호화된 YouTube Music IPA URL을 입력하고 **App-local WireGuard**를 체크합니다.
 3. 빌드 요약에 `ytm_transport_scan.py` 결과가 표시됩니다(아래 "버전별 재확인" 참고).
-4. 릴리스(draft)에 `…_WireGuard.ipa`가 생깁니다. 이 IPA는 fakesign 상태이므로 **본인 인증서로
+4. 릴리스(draft)에 `YTMusicUltimate_2.4.1_<YouTube Music 버전>.ipa`가 생깁니다. 이 IPA는 fakesign 상태이므로 **본인 인증서로
    앱 전체(추가된 dylib·프레임워크 포함)를 다시 서명**해서 설치합니다(Sideloadly, ESign, AltStore 등).
 
 ### 로컬

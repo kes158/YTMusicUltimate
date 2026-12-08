@@ -1,33 +1,33 @@
-name: Build and Release YTMusicUltimate and MaxMusic
+name: Build and Release YTMusicUltimate
 on:
   workflow_dispatch:
     inputs: 
       enable_rymd:
-       description: "Integrate Return-YouTube-Music-Dislikes (MaxMusic)"
+       description: "Integrate Return-YouTube-Music-Dislikes (YTMusicUltimate)"
        type: boolean
        required: true
        default: false
 
       enable_ytmabc:
-       description: "Integrate YTMABConfig (MaxMusic)"
+       description: "Integrate YTMABConfig (YTMusicUltimate)"
        type: boolean
        required: true
        default: false
 
       enable_youmusicpip:
-       description: "Integrate YouMusicPiP (MaxMusic)"
+       description: "Integrate YouMusicPiP (YTMusicUltimate)"
        type: boolean
        required: true
        default: false
 
       enable_volumeboostyt:
-       description: "Integrate VolumeBoostYT (MaxMusic)"
+       description: "Integrate VolumeBoostYT (YTMusicUltimate)"
        type: boolean
        required: true
        default: false
 
       enable_lastfm:
-       description: "Integrate Last.fm Scrobbler (MaxMusic)"
+       description: "Integrate Last.fm Scrobbler (YTMusicUltimate)"
        type: boolean
        required: true
        default: false
@@ -173,13 +173,13 @@ jobs:
       - name: Clone Return-YouTube-Music-Dislikes
         if: ${{ inputs.enable_rymd }}
         run: |
-          git clone --quiet https://github.com/Mark02-2012/RYMD-MaxMusic.git
+          git clone --quiet https://github.com/Mark02-2012/RYMD-MaxMusic.git Return-YouTube-Music-Dislikes
           # The patch below is reviewed against this revision; fail if it no longer applies.
-          git -C RYMD-MaxMusic checkout --quiet 285b244a884a97c52e94988ae26b68c8e6468429
-          git -C RYMD-MaxMusic apply --check "$GITHUB_WORKSPACE/main/patches/rymd-cell-guard.patch"
-          git -C RYMD-MaxMusic apply "$GITHUB_WORKSPACE/main/patches/rymd-cell-guard.patch"
-          git -C RYMD-MaxMusic apply --check "$GITHUB_WORKSPACE/main/patches/rymd-ko.patch"
-          git -C RYMD-MaxMusic apply "$GITHUB_WORKSPACE/main/patches/rymd-ko.patch"
+          git -C Return-YouTube-Music-Dislikes checkout --quiet 285b244a884a97c52e94988ae26b68c8e6468429
+          git -C Return-YouTube-Music-Dislikes apply --check "$GITHUB_WORKSPACE/main/patches/rymd-cell-guard.patch"
+          git -C Return-YouTube-Music-Dislikes apply "$GITHUB_WORKSPACE/main/patches/rymd-cell-guard.patch"
+          git -C Return-YouTube-Music-Dislikes apply --check "$GITHUB_WORKSPACE/main/patches/rymd-ko.patch"
+          git -C Return-YouTube-Music-Dislikes apply "$GITHUB_WORKSPACE/main/patches/rymd-ko.patch"
 
       - name: Clone YTMABConfig
         if: ${{ inputs.enable_ytmabc }}
@@ -204,7 +204,7 @@ jobs:
       - name: Build Return-YouTube-Music-Dislikes
         if: ${{ inputs.enable_rymd }}
         run: |
-          cd RYMD-MaxMusic && make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          cd Return-YouTube-Music-Dislikes && make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
           mv packages/*.deb ../rymd.deb
 
       - name: Build YTMABConfig
@@ -338,30 +338,18 @@ jobs:
           rm -rf "$WORKDIR"
           echo "  ✅ [YTMusicUltimate] ko.lproj 삽입 완료"
 
-      - name: Determines the Release Title Prefix
+      - name: Set release naming
         run: |
-          if [ "${{ inputs.enable_rymd }}" = "false" ] && \
-             [ "${{ inputs.enable_volumeboostyt }}" = "false" ] && \
-             [ "${{ inputs.enable_youmusicpip }}" = "false" ] && \
-             [ "${{ inputs.enable_ytmabc }}" = "false" ] && \
-             [ "${{ inputs.enable_lastfm }}" = "false" ]; then
-            
-            echo "RELEASE_PREFIX=YTMusicUltimate" >> $GITHUB_ENV
-          else
-            echo "RELEASE_PREFIX=MaxMusic" >> $GITHUB_ENV
-          fi
-
-      - name: Name suffix for WireGuard builds
-        if: ${{ inputs.enable_wireguard }}
-        run: echo "WG_SUFFIX=_WireGuard" >> $GITHUB_ENV
+          echo "RELEASE_PREFIX=YTMusicUltimate" >> "$GITHUB_ENV"
+          echo "TAG_PREFIX=YTMusicUltimate" >> "$GITHUB_ENV"
 
       - name: Inject tweaks into provided IPA
         run: |
-          cyan -i ytm.ipa -o ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}${{ env.WG_SUFFIX }}.ipa -uwf *.deb -n "${{ inputs.display_name }}" -b ${{ inputs.bundle_id }}
+          cyan -i ytm.ipa -o ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}.ipa -uwf *.deb -n "${{ inputs.display_name }}" -b ${{ inputs.bundle_id }}
 
       - name: Build and inject widget storage bridge
         env:
-          BUILT_IPA: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}${{ env.WG_SUFFIX }}.ipa
+          BUILT_IPA: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}.ipa
         run: |
           bash main/scripts/build-repair.sh "$RUNNER_TEMP/YTMUPlaybackRepair.dylib" --groups-only
           python3 main/scripts/patch-repair.py "$BUILT_IPA" "$BUILT_IPA.repaired.ipa" --dylib "$RUNNER_TEMP/YTMUPlaybackRepair.dylib"
@@ -369,28 +357,15 @@ jobs:
 
       - name: Verify widget extensions survived packaging
         env:
-          BUILT_IPA: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}${{ env.WG_SUFFIX }}.ipa
+          BUILT_IPA: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}.ipa
         run: python3 main/scripts/check-widgets.py ytm.ipa "$BUILT_IPA"
-
-      - name: Determines the Release Tag Prefix
-        run: |
-          if [ "${{ inputs.enable_rymd }}" = "false" ] && \
-             [ "${{ inputs.enable_volumeboostyt }}" = "false" ] && \
-             [ "${{ inputs.enable_youmusicpip }}" = "false" ] && \
-             [ "${{ inputs.enable_ytmabc }}" = "false" ] && \
-             [ "${{ inputs.enable_lastfm }}" = "false" ]; then
-            
-            echo "TAG_PREFIX=YTMU" >> $GITHUB_ENV
-          else
-            echo "TAG_PREFIX=MaxMusic" >> $GITHUB_ENV
-          fi
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ env.TAG_PREFIX }}_${{ env.YTM_VERSION }}_2.4.1${{ env.WG_SUFFIX }}_(${{ github.run_number }})
-          name: ${{ env.RELEASE_PREFIX }} 2.4.1 and ${{ env.YTM_VERSION }}${{ env.WG_SUFFIX }}
-          files: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}${{ env.WG_SUFFIX }}.ipa
+          tag_name: ${{ env.TAG_PREFIX }}_${{ env.YTM_VERSION }}_2.4.1_(${{ github.run_number }})
+          name: ${{ env.RELEASE_PREFIX }} 2.4.1 and ${{ env.YTM_VERSION }}
+          files: ${{ env.RELEASE_PREFIX }}_2.4.1_${{ env.YTM_VERSION }}.ipa
           draft: true
 
       - name: Output Release URL

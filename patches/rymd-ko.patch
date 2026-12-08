@@ -13,7 +13,7 @@ index c9b07be..50cb58d 100644
 +}
 +
 +static NSString *RYMDAccountButtonTitle(void) {
-+    return RYMDText(@"Return YTMusic Dislikes MaxMusic", @"싫어요 표시");
++    return RYMDText(@"Return YTMusic Dislikes YTMusicUltimate", @"싫어요 표시");
 +}
  
  NSBundle *RYMDBundle(void) {
