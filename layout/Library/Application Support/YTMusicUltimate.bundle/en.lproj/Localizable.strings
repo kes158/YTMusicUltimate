@@ -8,6 +8,8 @@
 "NO_ADS_DESC" = "Removes ads in the app";
 "BACKGROUND_PLAYBACK" = "Background playback";
 "BACKGROUND_PLAYBACK_DESC" = "Activates background playback";
+"PREMIUM_LOGO" = "Premium logo";
+"PREMIUM_LOGO_DESC" = "Replaces the YouTube Music logo at the top of the Home feed with the Premium logo. Restart the app to apply.";
 "FORCE_PREMIUM" = "Force enable premium";
 "FORCE_PREMIUM_DESC" = "Forcibly enables premium features.\nThis option also disables Samples tab";
 

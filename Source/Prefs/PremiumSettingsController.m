@@ -30,7 +30,7 @@
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    return 2;
+    return 3;
 }
 
 -(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
@@ -47,7 +47,8 @@
         
         NSArray *settingsData = @[
             @{@"title": LOC(@"NO_ADS"), @"desc": LOC(@"NO_ADS_DESC"), @"key": @"noAds"},
-            @{@"title": LOC(@"BACKGROUND_PLAYBACK"), @"desc": LOC(@"BACKGROUND_PLAYBACK_DESC"), @"key": @"backgroundPlayback"}
+            @{@"title": LOC(@"BACKGROUND_PLAYBACK"), @"desc": LOC(@"BACKGROUND_PLAYBACK_DESC"), @"key": @"backgroundPlayback"},
+            @{@"title": LOC(@"PREMIUM_LOGO"), @"desc": LOC(@"PREMIUM_LOGO_DESC"), @"key": @"premiumLogo"}
         ];
 
         NSDictionary *data = settingsData[indexPath.row];
@@ -77,7 +78,7 @@
     NSArray *settingsData = @[
         @{@"key": @"noAds"},
         @{@"key": @"backgroundPlayback"},
-        @{@"key": @"premiumWorkaround"},
+        @{@"key": @"premiumLogo"},
     ];
 
     NSDictionary *data = settingsData[sender.tag];
