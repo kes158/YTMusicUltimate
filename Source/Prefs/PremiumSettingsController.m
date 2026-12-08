@@ -1,4 +1,6 @@
 #import "PremiumSettingsController.h"
+#import <objc/message.h>
+#import <stdlib.h>
 
 @implementation PremiumSettingsController
 
@@ -87,6 +89,20 @@
 
     [YTMUltimateDict setObject:@([sender isOn]) forKey:data[@"key"]];
     [defaults setObject:YTMUltimateDict forKey:@"YTMUltimate"];
+
+    if ([data[@"key"] isEqualToString:@"premiumLogo"]) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:LOC(@"WG_RESTART_TITLE")
+            message:LOC(@"WG_RESTART_MESSAGE") preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:LOC(@"WG_LATER") style:UIAlertActionStyleCancel handler:nil]];
+        [alert addAction:[UIAlertAction actionWithTitle:LOC(@"WG_CLOSE_NOW") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            [defaults synchronize];
+            SEL suspend = NSSelectorFromString(@"suspend");
+            if ([UIApplication.sharedApplication respondsToSelector:suspend])
+                ((void (*)(id, SEL))objc_msgSend)(UIApplication.sharedApplication, suspend);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ exit(0); });
+        }]];
+        [self presentViewController:alert animated:YES completion:nil];
+    }
 }
 
 @end
