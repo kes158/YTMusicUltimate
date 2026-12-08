@@ -28,5 +28,23 @@ int main(void) {
     assert(!YTMUFindLogoColumns(NULL, 12, 4, 64, &r));
     assert(!YTMUFindLogoColumns(pixels, 12, 4, 40, &r));
     assert(!YTMUFindLogoColumns(pixels, 0, 4, 64, &r));
-    puts("PASS: wordmark separation, icon-only assets, padding, empty and invalid images");
+    // Regression: the Premium canvas is 26 rows tall but its visible letters
+    // are only 10 rows tall. Music letters occupy 18 rows. Scaling by canvas
+    // height would leave Premium too small; ink bounds must produce 18/10.
+    uint8_t music[26 * 160] = {0}, premium[26 * 240] = {0};
+    for (size_t y = 4; y < 22; y++)
+        for (size_t x = 10; x < 38; x++) music[y * 160 + x * 4 + 3] = 255;
+    for (size_t y = 8; y < 18; y++)
+        for (size_t x = 20; x < 55; x++) premium[y * 240 + x * 4 + 3] = 255;
+    YTMULogoInkBounds m, p;
+    assert(YTMUFindLogoTextBounds(music, 40, 26, 160, 10, &m));
+    assert(YTMUFindLogoTextBounds(premium, 60, 26, 240, 20, &p));
+    assert(m.y == 4 && m.height == 18 && m.width == 28);
+    assert(p.y == 8 && p.height == 10 && p.width == 35);
+    double scale = (double)m.height / p.height;
+    assert(p.height * scale == m.height);
+    assert(p.width * scale == 63); // Wider word, unchanged letter height.
+    assert(!YTMUFindLogoTextBounds(premium, 60, 26, 240, 60, &p));
+    assert(!YTMUFindLogoTextBounds(pixels, 12, 4, 64, 7, &p));
+    puts("PASS: logo separation and matching visible glyph height despite transparent padding");
 }
